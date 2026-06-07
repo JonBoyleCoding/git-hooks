@@ -1,0 +1,25 @@
+repos:
+  - repo: local
+    hooks:
+      - id: hy-stubgen-build
+        name: rebuild hy-stubgen variants from blocks
+        entry: hooks/hy-stubgen/build.py
+        language: script
+        files: '^hooks/hy-stubgen/(blocks/|build\.py$)'
+        pass_filenames: false
+      - id: gen-readme
+        name: regenerate README hook table
+        entry: hooks/gen-readme/gen_readme.py
+        language: script
+        files: '(\.pre-commit-hooks\.yaml|README\.md|gen_readme\.py)$'
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: system
+        types: [python]

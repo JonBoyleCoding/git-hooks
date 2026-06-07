@@ -1,0 +1,51 @@
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("files", nargs="*", help=".hy files (default: scan --root)")
+    ap.add_argument("--root", default=".", help="directory to scan when no files given (default: .)")
+    ap.add_argument("--dry-run", action="store_true", help="report only, write nothing")
+    ap.add_argument(
+        "--block",
+        choices=("none", "public", "all"),
+        default="none",
+        help="exit non-zero on: nothing (default), public placeholders/changes, or all placeholders/changes",
+    )
+
+    opts = ap.parse_args()
+    outcome = process(opts.files, opts.root, opts.dry_run)
+
+    if outcome.changed:
+        verb = "would update" if opts.dry_run else "updated"
+        print(f"hy-stubs: {verb} {len(outcome.changed)} stub(s):", file=sys.stderr)
+
+        for c in outcome.changed:
+            print(f"    {c}", file=sys.stderr)
+
+    if outcome.orphans:
+        verb = "would remove" if opts.dry_run else "removed"
+        print(f"hy-stubs: {verb} {len(outcome.orphans)} orphan stub(s) (no .hy source):", file=sys.stderr)
+
+        for o in outcome.orphans:
+            print(f"    {o}", file=sys.stderr)
+
+    enforced = enforced_count(outcome.public_incomplete, outcome.private_incomplete, opts.block)
+
+    if enforced:
+        print(f"hy-stubs: {enforced} placeholder(s) to fill:", file=sys.stderr)
+
+        for pyi, pub, priv in outcome.per_file:
+            shown = enforced_count(pub, priv, opts.block)
+
+            if shown:
+                print(f"    {pyi}: {shown} placeholder(s)", file=sys.stderr)
+
+    if outcome.private_incomplete and opts.block != "all":
+        print(
+            f"hy-stubs: {outcome.private_incomplete} private placeholder(s) (not enforced; --block all to require)",
+            file=sys.stderr,
+        )
+
+    return exit_code(outcome, opts.block)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

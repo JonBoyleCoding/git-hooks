@@ -1,0 +1,22 @@
+"""Generate .pyi stubs for .hy modules.
+
+Requires hy and ruff available in the environment.
+
+Parses Hy source with the Hy reader. Annotated params/returns (#^) get their
+real type; the rest get `Any  # TODO[stub]`. Real types already in a stub are
+kept on re-run. Exits non-zero (under --block) if a stub changed or a placeholder
+remains, so it can run as a blocking pre-commit hook.
+"""
+
+import ast
+import re
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from typing import NamedTuple
+
+import hy.models as hm  # type: ignore[import-untyped]
+from hy import mangle as _mangle
+from hy.compiler import hy_compile  # type: ignore[import-untyped]
+from hy.errors import HyError  # type: ignore[import-untyped]
+from hy.reader import read_many  # type: ignore[import-untyped]

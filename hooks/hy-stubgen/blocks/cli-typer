@@ -1,0 +1,48 @@
+app = typer.Typer(add_completion=False)
+console = Console(stderr=True)
+
+
+@app.command()
+def main(
+    files: Annotated[list[str] | None, typer.Argument(help=".hy files (default: scan --root)")] = None,
+    root: Annotated[str, typer.Option(help="directory to scan when no files given")] = ".",
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="report only, write nothing")] = False,
+    block: Annotated[str, typer.Option(help="when to exit non-zero: none | public | all")] = "none",
+) -> None:
+    outcome = process(files or [], root, dry_run)
+
+    if outcome.changed:
+        verb = "would update" if dry_run else "updated"
+        console.print(f"[yellow]hy-stubs:[/] {verb} {len(outcome.changed)} stub(s):")
+
+        for c in outcome.changed:
+            console.print(f"    {c}")
+
+    if outcome.orphans:
+        verb = "would remove" if dry_run else "removed"
+        console.print(f"[yellow]hy-stubs:[/] {verb} {len(outcome.orphans)} orphan stub(s) (no .hy source):")
+
+        for o in outcome.orphans:
+            console.print(f"    {o}")
+
+    enforced = enforced_count(outcome.public_incomplete, outcome.private_incomplete, block)
+
+    if enforced:
+        console.print(f"[red]hy-stubs:[/] {enforced} placeholder(s) to fill:")
+
+        for pyi, pub, priv in outcome.per_file:
+            shown = enforced_count(pub, priv, block)
+
+            if shown:
+                console.print(f"    {pyi}: {shown} placeholder(s)")
+
+    if outcome.private_incomplete and block != "all":
+        console.print(
+            f"[dim]hy-stubs: {outcome.private_incomplete} private placeholder(s) (not enforced; --block all to require)[/]"
+        )
+
+    raise typer.Exit(exit_code(outcome, block))
+
+
+if __name__ == "__main__":
+    app()

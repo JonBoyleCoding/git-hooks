@@ -1,0 +1,17 @@
+- id: hy-stubgen
+  name: hy stub generator
+  description: Generate and merge .pyi stubs for .hy modules using the environment's hy/ruff; fail on public placeholders.
+  entry: hooks/hy-stubgen/gen_hy_stubs.py
+  language: script
+  args: ["--block", "public"]
+  files: '\.hy$'
+  pass_filenames: true
+
+- id: hy-stubgen-uv
+  name: hy stub generator (uv)
+  description: As hy-stubgen but self-contained via uv (typer/rich); needs uv, not a project hy/ruff.
+  entry: hooks/hy-stubgen/gen_hy_stubs_uv.py
+  language: script
+  args: ["--block", "public"]
+  files: '\.hy$'
+  pass_filenames: true
