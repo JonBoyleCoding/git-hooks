@@ -21,6 +21,7 @@
 					mypy
 					ruff
 					uv
+					cocogitto
 				];
 			in {
 				devShells.default = pkgs.mkShell {

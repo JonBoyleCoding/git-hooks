@@ -1,0 +1,6 @@
+tag_prefix = "v"
+
+# Update the README usage pin to the version being released, before the bump commit.
+pre_bump_hooks = [
+	"sed -i 's|rev: v.*|rev: v{{version}}|' README.md",
+]

@@ -37,6 +37,18 @@ The Hooks table in `README.md` is generated from `.pre-commit-hooks.yaml` by
 `hooks/gen-readme/gen_readme.py` (the `gen-readme` hook). Edit the manifest
 descriptions, not the table.
 
+## Releases
+
+Versioning and tagging use [cocogitto](https://docs.cocogitto.io) (`cog`), driven by
+the conventional commit history.
+
+- `cog bump --auto` computes the next version from commits since the last tag, writes
+  `CHANGELOG.md`, runs the pre-bump hook (`cog.toml`) to update the README usage pin to
+  `rev: v<version>`, commits (`chore(version): …`), and tags.
+- Don't hand-edit the version, `CHANGELOG.md`, or the README `rev:` — cog owns them.
+- Consumers pin a tag, so changes only reach them once a new release is tagged. Batch
+  commits, then cut one release.
+
 ## Conventions
 
 - `gen_readme.py` runs via uv (for pyyaml).
