@@ -193,11 +193,15 @@ def collect_imports(src: str) -> dict[str, str]:
 		while i < len(items):
 			tok = items[i]
 
-			if not isinstance(tok, hm.Symbol):
+			if isinstance(tok, hm.Symbol):
+				module = mangle_module(str(tok))
+			elif isinstance(tok, hm.Expression) and tok and isinstance(tok[0], hm.Symbol) and str(tok[0]) == ".":
+				# Dotted module path (a.b.c) reads as a `(. a b c)` Expression, not a Symbol.
+				module = mangle_module(".".join(str(part) for part in tok[1:]))
+			else:
 				i += 1
 				continue
 
-			module = mangle_module(str(tok))
 			following = items[i + 1] if i + 1 < len(items) else None
 
 			if isinstance(following, hm.List):
@@ -333,6 +337,9 @@ def render_def(name: str, params: list[Param], ret: str | None, existing: Existi
 		if chosen:
 			plines.append(f"    {param.star}{param.name}: {chosen},")
 			types.add(chosen)
+		elif param.star:
+			# *args / **kw: Any is the correct type for arbitrary varargs, not a placeholder.
+			plines.append(f"    {param.star}{param.name}: Any,")
 		else:
 			plines.append(f"    {param.star}{param.name}: Any,  {TODO}")
 			incomplete += 1
