@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.1.1 - 2026-06-11
+#### Bug Fixes
+- (**hy-stubgen**) dropped dotted-module imports and varargs marked as placeholders - (04c3633) - Jonathan Boyle
+
+- - -
+
 ## v0.1.0 - 2026-06-07
 #### Features
 - add hy-stubgen and readme-gen pre-commit hooks - (c45dd2d) - Jonathan Boyle

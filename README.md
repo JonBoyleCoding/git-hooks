@@ -11,7 +11,7 @@ Add to a project's `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/JonBoyleCoding/git-hooks
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: hy-stubgen
 ```
